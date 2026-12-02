@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SADAF AI</title>
+</head>
+<body style="background:#101827;color:white;text-align:center;font-family:Arial">
+<h1>SADAF AI</h1>
+<p>सलाम! मैं SADAF AI हूँ।</p>
+<input id="msg" placeholder="अपना सवाल लिखें">
+<button onclick="send()">Send</button>
+<p id="reply"></p>
+<script>
+function send(){
+let x=document.getElementById("msg").value;
+document.getElementById("reply").innerText="आपने लिखा: "+x;
+}
+</script>
+</body>
+</html>
