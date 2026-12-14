@@ -5,59 +5,122 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SADAF AI</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
+  padding: 15px;
   background: #10101c;
   color: white;
   font-family: Arial, sans-serif;
-  text-align: center;
 }
-h1 { color: #c5a3ff; margin-top: 35px; }
+
+h1 {
+  color: #c5a3ff;
+  text-align: center;
+  margin-top: 25px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aaa;
+}
+
 #chat {
-  padding: 15px;
   height: 65vh;
   overflow-y: auto;
+  padding: 15px;
+  background: #191927;
+  border-radius: 12px;
+  margin-top: 20px;
 }
+
 .msg {
   background: #25253b;
   padding: 12px;
-  margin: 10px;
+  margin: 10px 0;
   border-radius: 12px;
   text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
+
+#chatForm {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
 input {
-  width: 65%;
+  flex: 1;
+  min-width: 0;
   padding: 14px;
   border-radius: 10px;
   border: none;
+  background: white;
+  color: black;
+  font-size: 16px;
 }
+
 button {
   padding: 14px;
   border: none;
   border-radius: 10px;
   background: #a477ff;
   color: white;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: 0.5;
 }
 </style>
 </head>
+
 <body>
-<h1>❤️ SADAF AI ❤️</h1>
+
+<h1>✨ SADAF AI ✨</h1>
+<p class="subtitle">Your Personal AI Assistant</p>
+
 <div id="chat">
-<div class="msg">Assalamualaikum! Main SADAF AI hoon. Aapki kya madad kar sakti hoon?</div>
+  <div class="msg">
+    <b>SADAF AI:</b> Assalamualaikum! Main SADAF AI hoon. Aapka sawal kya hai?
+  </div>
 </div>
-<input id="message" placeholder="Apna message likho...">
-<button onclick="sendMessage()">Send</button>
+
+<form id="chatForm">
+  <input
+    type="text"
+    id="message"
+    placeholder="Apna sawal likhein..."
+    autocomplete="off"
+    required
+  >
+  <button type="submit" id="sendBtn">Send</button>
+</form>
 
 <script>
-async function sendMessage() {
-  const input = document.getElementById("message");
-  const chat = document.getElementById("chat");
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const form = document.getElementById("chatForm");
+const sendBtn = document.getElementById("sendBtn");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
   const message = input.value.trim();
 
   if (!message) return;
 
-  chat.innerHTML += `<div class="msg"><b>Aap:</b> ${escapeHTML(message)}</div>`;
+  const userMsg = document.createElement("div");
+  userMsg.className = "msg";
+  userMsg.textContent = "Aap: " + message;
+  chat.appendChild(userMsg);
+
   input.value = "";
 
   const reply = document.createElement("div");
@@ -65,27 +128,36 @@ async function sendMessage() {
   reply.textContent = "SADAF AI soch rahi hai...";
   chat.appendChild(reply);
 
+  sendBtn.disabled = true;
+  chat.scrollTop = chat.scrollHeight;
+
   try {
-    const response = await fetch("/chat", {
+    const response = await fetch("/api/chat", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({message})
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: message })
     });
 
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Server error");
+
+    if (!response.ok) {
+      throw new Error(data.reply || data.error || "Request failed");
+    }
 
     reply.textContent = "SADAF AI: " + data.reply;
+
   } catch (error) {
     reply.textContent = "Connection error: " + error.message;
   }
-}
 
-function escapeHTML(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-}
+  sendBtn.disabled = false;
+  input.focus();
+  chat.scrollTop = chat.scrollHeight;
+});
 </script>
+
 </body>
 </html>
+
